@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/tattoo_model.dart';
 import '../services/portfolio_service.dart';
+import '../widgets/theme_mode_button.dart';
 
 class PortfolioScreen extends StatelessWidget {
   const PortfolioScreen({super.key});
@@ -23,7 +24,10 @@ class PortfolioScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Portifolio')),
+    appBar: AppBar(
+      title: const Text('Portifolio'),
+      actions: const [ThemeModeButton()],
+    ),
     body: FutureBuilder<List<TattooModel>>(
       future: _load(),
       builder: (context, snapshot) {
@@ -64,7 +68,9 @@ class PortfolioScreen extends StatelessWidget {
                       ),
                       Text(
                         items[i].style,
-                        style: const TextStyle(color: Color(0xFFFFB000)),
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
                       ),
                     ],
                   ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../services/auth_service.dart';
 import '../utils/validators.dart';
+import '../widgets/theme_mode_button.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -35,57 +36,78 @@ class _LoginScreenState extends State<LoginScreen> {
     final destination = user.role == 'ADMIN'
         ? '/admin'
         : user.role == 'TATUADOR'
-            ? '/tattooer'
-            : '/home';
+        ? '/tattooer'
+        : '/home';
     Navigator.pushReplacementNamed(context, destination);
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    body: Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 420),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.auto_awesome,
-                  size: 72,
-                  color: Color(0xFFFFB000),
+    body: Stack(
+      children: [
+        Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 420),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Semantics(
+                      label: 'CodeInk',
+                      image: true,
+                      child: ColorFiltered(
+                        colorFilter: ColorFilter.mode(
+                          Theme.of(context).colorScheme.onSurface,
+                          BlendMode.srcIn,
+                        ),
+                        child: Image.asset(
+                          'assets/images/codeink_logo.png',
+                          width: 300,
+                          height: 92,
+                          fit: BoxFit.contain,
+                          filterQuality: FilterQuality.high,
+                          excludeFromSemantics: true,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    TextFormField(
+                      controller: _email,
+                      decoration: const InputDecoration(labelText: 'E-mail'),
+                      validator: Validators.email,
+                    ),
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      controller: _password,
+                      obscureText: true,
+                      decoration: const InputDecoration(labelText: 'Senha'),
+                      validator: Validators.password,
+                    ),
+                    const SizedBox(height: 20),
+                    ElevatedButton(
+                      onPressed: _login,
+                      child: const Text('Entrar'),
+                    ),
+                    TextButton(
+                      onPressed: () =>
+                          Navigator.pushNamed(context, '/register'),
+                      child: const Text('Criar conta'),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 16),
-                Text(
-                  'CodeInk',
-                  style: Theme.of(context).textTheme.headlineMedium,
-                ),
-                const SizedBox(height: 24),
-                TextFormField(
-                  controller: _email,
-                  decoration: const InputDecoration(labelText: 'E-mail'),
-                  validator: Validators.email,
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  controller: _password,
-                  obscureText: true,
-                  decoration: const InputDecoration(labelText: 'Senha'),
-                  validator: Validators.password,
-                ),
-                const SizedBox(height: 20),
-                ElevatedButton(onPressed: _login, child: const Text('Entrar')),
-                TextButton(
-                  onPressed: () => Navigator.pushNamed(context, '/register'),
-                  child: const Text('Criar conta'),
-                ),
-              ],
+              ),
             ),
           ),
         ),
-      ),
+        const Positioned(
+          top: 8,
+          right: 8,
+          child: SafeArea(child: ThemeModeButton()),
+        ),
+      ],
     ),
   );
 }

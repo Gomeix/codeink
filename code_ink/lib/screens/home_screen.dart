@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/theme_mode_button.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -13,6 +14,7 @@ class HomeScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('CodeInk'),
         actions: [
+          const ThemeModeButton(),
           IconButton(
             onPressed: () =>
                 Navigator.pushNamedAndRemoveUntil(context, '/', (_) => false),
@@ -41,7 +43,10 @@ class HomeScreen extends StatelessWidget {
                 itemBuilder: (_, i) => Card(
                   child: ListTile(
                     contentPadding: const EdgeInsets.all(16),
-                    leading: Icon(items[i].$2, color: const Color(0xFFFFB000)),
+                    leading: Icon(
+                      items[i].$2,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
                     title: Text(items[i].$1),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => Navigator.pushNamed(context, items[i].$3),

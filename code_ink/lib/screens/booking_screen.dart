@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/theme_mode_button.dart';
 
 import '../models/booking_model.dart';
 import '../services/booking_service.dart';
@@ -60,7 +61,9 @@ class _BookingScreenState extends State<BookingScreen> {
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(error.toString().replaceFirst('Exception: ', ''))),
+          SnackBar(
+            content: Text(error.toString().replaceFirst('Exception: ', '')),
+          ),
         );
       }
     } finally {
@@ -83,7 +86,8 @@ class _BookingScreenState extends State<BookingScreen> {
     if (selected != null) {
       setState(() {
         _selectedDate = selected;
-        _date.text = '${selected.day.toString().padLeft(2, '0')}/'
+        _date.text =
+            '${selected.day.toString().padLeft(2, '0')}/'
             '${selected.month.toString().padLeft(2, '0')}/${selected.year}';
       });
     }
@@ -100,7 +104,8 @@ class _BookingScreenState extends State<BookingScreen> {
     if (selected != null) {
       setState(() {
         _selectedTime = selected;
-        _time.text = '${selected.hour.toString().padLeft(2, '0')}:'
+        _time.text =
+            '${selected.hour.toString().padLeft(2, '0')}:'
             '${selected.minute.toString().padLeft(2, '0')}';
       });
     }
@@ -117,7 +122,10 @@ class _BookingScreenState extends State<BookingScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Agendamento')),
+    appBar: AppBar(
+      title: const Text('Agendamento'),
+      actions: const [ThemeModeButton()],
+    ),
     body: SingleChildScrollView(
       padding: const EdgeInsets.all(24),
       child: Form(
@@ -155,7 +163,7 @@ class _BookingScreenState extends State<BookingScreen> {
             ),
             const SizedBox(height: 12),
             TextFormField(
-              controller: _note,  
+              controller: _note,
               minLines: 3,
               maxLines: 4,
               decoration: const InputDecoration(labelText: 'Observação'),

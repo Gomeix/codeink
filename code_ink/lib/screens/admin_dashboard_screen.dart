@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/theme_mode_button.dart';
 
 import '../models/booking_model.dart';
 import '../models/dashboard_summary.dart';
@@ -41,7 +42,10 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
           DateTime(_reference.year, _reference.month + 1, 0),
         );
       case DashboardPeriod.year:
-        return (DateTime(_reference.year, 1, 1), DateTime(_reference.year, 12, 31));
+        return (
+          DateTime(_reference.year, 1, 1),
+          DateTime(_reference.year, 12, 31),
+        );
     }
   }
 
@@ -112,16 +116,27 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                       initialValue: role,
                       decoration: const InputDecoration(labelText: 'Perfil'),
                       items: const [
-                        DropdownMenuItem(value: 'TATUADOR', child: Text('Tatuador')),
-                        DropdownMenuItem(value: 'ADMIN', child: Text('Administrador')),
+                        DropdownMenuItem(
+                          value: 'TATUADOR',
+                          child: Text('Tatuador'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'ADMIN',
+                          child: Text('Administrador'),
+                        ),
                       ],
-                      onChanged: (value) => setDialogState(() => role = value ?? role),
+                      onChanged: (value) =>
+                          setDialogState(() => role = value ?? role),
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
                       controller: name,
-                      decoration: const InputDecoration(labelText: 'Nome completo'),
-                      validator: (value) => (value ?? '').trim().isEmpty ? 'Informe o nome' : null,
+                      decoration: const InputDecoration(
+                        labelText: 'Nome completo',
+                      ),
+                      validator: (value) => (value ?? '').trim().isEmpty
+                          ? 'Informe o nome'
+                          : null,
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
@@ -130,7 +145,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                       decoration: const InputDecoration(labelText: 'E-mail'),
                       validator: (value) {
                         final text = (value ?? '').trim();
-                        return text.contains('@') && text.contains('.') ? null : 'Informe um e-mail válido';
+                        return text.contains('@') && text.contains('.')
+                            ? null
+                            : 'Informe um e-mail válido';
                       },
                     ),
                     const SizedBox(height: 12),
@@ -138,43 +155,64 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                       controller: phone,
                       keyboardType: TextInputType.phone,
                       decoration: const InputDecoration(labelText: 'Telefone'),
-                      validator: (value) => (value ?? '').trim().isEmpty ? 'Informe o telefone' : null,
+                      validator: (value) => (value ?? '').trim().isEmpty
+                          ? 'Informe o telefone'
+                          : null,
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
                       controller: password,
                       obscureText: true,
-                      decoration: const InputDecoration(labelText: 'Senha inicial'),
-                      validator: (value) => (value ?? '').length < 6 ? 'Use pelo menos 6 caracteres' : null,
+                      decoration: const InputDecoration(
+                        labelText: 'Senha inicial',
+                      ),
+                      validator: (value) => (value ?? '').length < 6
+                          ? 'Use pelo menos 6 caracteres'
+                          : null,
                     ),
                     if (role == 'TATUADOR') ...[
                       const SizedBox(height: 12),
                       TextFormField(
                         controller: mainStyle,
-                        decoration: const InputDecoration(labelText: 'Estilo principal'),
+                        decoration: const InputDecoration(
+                          labelText: 'Estilo principal',
+                        ),
                       ),
                       const SizedBox(height: 12),
                       TextFormField(
                         controller: instagram,
-                        decoration: const InputDecoration(labelText: 'Instagram'),
+                        decoration: const InputDecoration(
+                          labelText: 'Instagram',
+                        ),
                       ),
                       const SizedBox(height: 12),
                       TextFormField(
                         controller: biography,
                         minLines: 2,
                         maxLines: 4,
-                        decoration: const InputDecoration(labelText: 'Biografia'),
+                        decoration: const InputDecoration(
+                          labelText: 'Biografia',
+                        ),
                       ),
                     ] else ...[
                       const SizedBox(height: 12),
                       DropdownButtonFormField<int>(
                         initialValue: permissionLevel,
-                        decoration: const InputDecoration(labelText: 'Nível de permissão'),
+                        decoration: const InputDecoration(
+                          labelText: 'Nível de permissão',
+                        ),
                         items: const [
-                          DropdownMenuItem(value: 1, child: Text('1 — Administrador padrão')),
-                          DropdownMenuItem(value: 2, child: Text('2 — Administrador principal')),
+                          DropdownMenuItem(
+                            value: 1,
+                            child: Text('1 — Administrador padrão'),
+                          ),
+                          DropdownMenuItem(
+                            value: 2,
+                            child: Text('2 — Administrador principal'),
+                          ),
                         ],
-                        onChanged: (value) => permissionLevel = value ?? permissionLevel,
+                        onChanged: (value) =>
+                            permissionLevel = value ?? permissionLevel,
                       ),
                     ],
                   ],
@@ -183,10 +221,15 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancelar')),
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Cancelar'),
+            ),
             FilledButton(
               onPressed: () {
-                if (formKey.currentState!.validate()) Navigator.pop(context, true);
+                if (formKey.currentState!.validate()) {
+                  Navigator.pop(context, true);
+                }
               },
               child: const Text('Cadastrar'),
             ),
@@ -210,13 +253,19 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         );
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('${created.name} foi cadastrado como ${created.role}.')),
+          SnackBar(
+            content: Text(
+              '${created.name} foi cadastrado como ${created.role}.',
+            ),
+          ),
         );
         await _load();
       } catch (error) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(error.toString().replaceFirst('Exception: ', ''))),
+            SnackBar(
+              content: Text(error.toString().replaceFirst('Exception: ', '')),
+            ),
           );
         }
       }
@@ -232,8 +281,12 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   }
 
   Future<void> _edit(BookingModel booking) async {
-    final valueController = TextEditingController(text: booking.value.toStringAsFixed(2));
-    final costController = TextEditingController(text: booking.cost.toStringAsFixed(2));
+    final valueController = TextEditingController(
+      text: booking.value.toStringAsFixed(2),
+    );
+    final costController = TextEditingController(
+      text: booking.cost.toStringAsFixed(2),
+    );
     var status = booking.status;
     int? tattooerId = booking.tattooerId;
 
@@ -249,41 +302,69 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                 DropdownButtonFormField<String>(
                   initialValue: status,
                   decoration: const InputDecoration(labelText: 'Status'),
-                  items: const ['PENDENTE', 'CONFIRMADO', 'CONCLUIDO', 'CANCELADO']
-                      .map((item) => DropdownMenuItem(value: item, child: Text(item)))
-                      .toList(),
-                  onChanged: (value) => setDialogState(() => status = value ?? status),
+                  items:
+                      const ['PENDENTE', 'CONFIRMADO', 'CONCLUIDO', 'CANCELADO']
+                          .map(
+                            (item) => DropdownMenuItem(
+                              value: item,
+                              child: Text(item),
+                            ),
+                          )
+                          .toList(),
+                  onChanged: (value) =>
+                      setDialogState(() => status = value ?? status),
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<int?>(
                   initialValue: tattooerId,
-                  decoration: const InputDecoration(labelText: 'Tatuador responsável'),
+                  decoration: const InputDecoration(
+                    labelText: 'Tatuador responsável',
+                  ),
                   items: [
-                    const DropdownMenuItem<int?>(value: null, child: Text('Não atribuído')),
+                    const DropdownMenuItem<int?>(
+                      value: null,
+                      child: Text('Não atribuído'),
+                    ),
                     ..._tattooers.map(
-                      (item) => DropdownMenuItem<int?>(value: item.id, child: Text(item.name)),
+                      (item) => DropdownMenuItem<int?>(
+                        value: item.id,
+                        child: Text(item.name),
+                      ),
                     ),
                   ],
-                  onChanged: (value) => setDialogState(() => tattooerId = value),
+                  onChanged: (value) =>
+                      setDialogState(() => tattooerId = value),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: valueController,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: const InputDecoration(labelText: 'Valor cobrado (R\$)'),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: const InputDecoration(
+                    labelText: 'Valor cobrado (R\$)',
+                  ),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: costController,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                   decoration: const InputDecoration(labelText: 'Custo (R\$)'),
                 ),
               ],
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancelar')),
-            FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Salvar')),
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Cancelar'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Salvar'),
+            ),
           ],
         ),
       ),
@@ -311,7 +392,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     }
   }
 
-  String _money(double value) => 'R\$ ${value.toStringAsFixed(2).replaceAll('.', ',')}';
+  String _money(double value) =>
+      'R\$ ${value.toStringAsFixed(2).replaceAll('.', ',')}';
 
   String get _periodLabel {
     switch (_period) {
@@ -329,6 +411,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     appBar: AppBar(
       title: const Text('Painel administrativo'),
       actions: [
+        const ThemeModeButton(),
         IconButton(
           tooltip: 'Cadastrar administrador ou tatuador',
           onPressed: _createStaff,
@@ -400,10 +483,26 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             spacing: 12,
             runSpacing: 12,
             children: [
-              _MetricCard(label: 'Agendamentos', value: '${_summary.totalBookings}', icon: Icons.event),
-              _MetricCard(label: 'Faturamento', value: _money(_summary.revenue), icon: Icons.payments),
-              _MetricCard(label: 'Custos', value: _money(_summary.cost), icon: Icons.receipt_long),
-              _MetricCard(label: 'Lucro', value: _money(_summary.profit), icon: Icons.trending_up),
+              _MetricCard(
+                label: 'Agendamentos',
+                value: '${_summary.totalBookings}',
+                icon: Icons.event,
+              ),
+              _MetricCard(
+                label: 'Faturamento',
+                value: _money(_summary.revenue),
+                icon: Icons.payments,
+              ),
+              _MetricCard(
+                label: 'Custos',
+                value: _money(_summary.cost),
+                icon: Icons.receipt_long,
+              ),
+              _MetricCard(
+                label: 'Lucro',
+                value: _money(_summary.profit),
+                icon: Icons.trending_up,
+              ),
             ],
           ),
           const SizedBox(height: 16),
@@ -411,23 +510,39 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             'Pendentes: ${_summary.pending}  •  Confirmados: ${_summary.confirmed}  •  Concluídos: ${_summary.completed}  •  Cancelados: ${_summary.canceled}',
           ),
           const SizedBox(height: 20),
-          Text('Agendamentos do período', style: Theme.of(context).textTheme.titleLarge),
+          Text(
+            'Agendamentos do período',
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
           const SizedBox(height: 8),
           if (!_loading && _bookings.isEmpty)
-            const Card(child: Padding(padding: EdgeInsets.all(24), child: Text('Nenhum agendamento neste período.'))),
+            const Card(
+              child: Padding(
+                padding: EdgeInsets.all(24),
+                child: Text('Nenhum agendamento neste período.'),
+              ),
+            ),
           ..._bookings.map(
             (booking) => Card(
               child: ListTile(
                 contentPadding: const EdgeInsets.all(16),
-                leading: const Icon(Icons.event_note, color: Color(0xFFFFB000)),
-                title: Text('${booking.clientName.isEmpty ? 'Cliente não identificado' : booking.clientName} — ${booking.style}'),
+                leading: Icon(
+                  Icons.event_note,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+                title: Text(
+                  '${booking.clientName.isEmpty ? 'Cliente não identificado' : booking.clientName} — ${booking.style}',
+                ),
                 subtitle: Text(
                   '${booking.date} às ${booking.time.substring(0, booking.time.length >= 5 ? 5 : booking.time.length)}\n'
                   '${booking.status} • ${booking.tattooerName.isEmpty ? 'Sem tatuador' : booking.tattooerName}\n'
                   'Valor: ${_money(booking.value)} • Lucro: ${_money(booking.profit)}',
                 ),
                 isThreeLine: true,
-                trailing: IconButton(icon: const Icon(Icons.edit), onPressed: () => _edit(booking)),
+                trailing: IconButton(
+                  icon: const Icon(Icons.edit),
+                  onPressed: () => _edit(booking),
+                ),
               ),
             ),
           ),
@@ -442,7 +557,11 @@ class _MetricCard extends StatelessWidget {
   final String value;
   final IconData icon;
 
-  const _MetricCard({required this.label, required this.value, required this.icon});
+  const _MetricCard({
+    required this.label,
+    required this.value,
+    required this.icon,
+  });
 
   @override
   Widget build(BuildContext context) => SizedBox(
@@ -452,7 +571,7 @@ class _MetricCard extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         child: Row(
           children: [
-            Icon(icon, color: const Color(0xFFFFB000), size: 30),
+            Icon(icon, color: Theme.of(context).colorScheme.primary, size: 30),
             const SizedBox(width: 12),
             Expanded(
               child: Column(

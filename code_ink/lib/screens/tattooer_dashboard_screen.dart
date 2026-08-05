@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import '../widgets/theme_mode_button.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../models/booking_model.dart';
@@ -16,7 +17,8 @@ class TattooerDashboardScreen extends StatefulWidget {
   const TattooerDashboardScreen({super.key});
 
   @override
-  State<TattooerDashboardScreen> createState() => _TattooerDashboardScreenState();
+  State<TattooerDashboardScreen> createState() =>
+      _TattooerDashboardScreenState();
 }
 
 class _TattooerDashboardScreenState extends State<TattooerDashboardScreen> {
@@ -116,18 +118,36 @@ class _TattooerDashboardScreenState extends State<TattooerDashboardScreen> {
             children: [
               ClipRRect(
                 borderRadius: BorderRadius.circular(12),
-                child: Image.memory(bytes, height: 180, width: double.infinity, fit: BoxFit.cover),
+                child: Image.memory(
+                  bytes,
+                  height: 180,
+                  width: double.infinity,
+                  fit: BoxFit.cover,
+                ),
               ),
               const SizedBox(height: 12),
-              TextField(controller: title, decoration: const InputDecoration(labelText: 'Título')),
+              TextField(
+                controller: title,
+                decoration: const InputDecoration(labelText: 'Título'),
+              ),
               const SizedBox(height: 12),
-              TextField(controller: style, decoration: const InputDecoration(labelText: 'Estilo')),
+              TextField(
+                controller: style,
+                decoration: const InputDecoration(labelText: 'Estilo'),
+              ),
             ],
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancelar')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Publicar')),
+          const ThemeModeButton(),
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Publicar'),
+          ),
         ],
       ),
     );
@@ -153,7 +173,9 @@ class _TattooerDashboardScreenState extends State<TattooerDashboardScreen> {
       await _load();
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$error')));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('$error')));
       }
     }
   }
@@ -185,12 +207,7 @@ class _TattooerDashboardScreenState extends State<TattooerDashboardScreen> {
           ),
         ],
       ),
-      body: TabBarView(
-        children: [
-          _routineTab(),
-          _portfolioTab(),
-        ],
-      ),
+      body: TabBarView(children: [_routineTab(), _portfolioTab()]),
       floatingActionButton: Builder(
         builder: (context) => FloatingActionButton.extended(
           onPressed: _addPortfolioImage,
@@ -234,7 +251,13 @@ class _TattooerDashboardScreenState extends State<TattooerDashboardScreen> {
         ),
         const SizedBox(height: 16),
         if (_loading) const LinearProgressIndicator(),
-        if (_error != null) Card(child: Padding(padding: const EdgeInsets.all(16), child: Text(_error!))),
+        if (_error != null)
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text(_error!),
+            ),
+          ),
         if (!_loading && _bookings.isEmpty)
           const Card(
             child: Padding(
@@ -246,9 +269,16 @@ class _TattooerDashboardScreenState extends State<TattooerDashboardScreen> {
           (item) => Card(
             child: ListTile(
               contentPadding: const EdgeInsets.all(16),
-              leading: const Icon(Icons.access_time, color: Color(0xFFFFB000)),
-              title: Text('${_shortTime(item.time)} — ${item.clientName.isEmpty ? 'Cliente' : item.clientName}'),
-              subtitle: Text('${item.style}\n${item.status}${item.note.isEmpty ? '' : ' • ${item.note}'}'),
+              leading: Icon(
+                Icons.access_time,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+              title: Text(
+                '${_shortTime(item.time)} — ${item.clientName.isEmpty ? 'Cliente' : item.clientName}',
+              ),
+              subtitle: Text(
+                '${item.style}\n${item.status}${item.note.isEmpty ? '' : ' • ${item.note}'}',
+              ),
               isThreeLine: true,
             ),
           ),
@@ -262,7 +292,11 @@ class _TattooerDashboardScreenState extends State<TattooerDashboardScreen> {
     child: _portfolio.isEmpty && !_loading
         ? ListView(
             padding: const EdgeInsets.all(24),
-            children: const [Text('Seu portfólio ainda está vazio. Use “Adicionar imagem” para começar.')],
+            children: const [
+              Text(
+                'Seu portfólio ainda está vazio. Use “Adicionar imagem” para começar.',
+              ),
+            ],
           )
         : GridView.builder(
             padding: const EdgeInsets.all(16),
@@ -286,8 +320,17 @@ class _TattooerDashboardScreenState extends State<TattooerDashboardScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(item.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-                          Text(item.style, style: const TextStyle(color: Color(0xFFFFB000))),
+                          Text(
+                            item.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          Text(
+                            item.style,
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.primary,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -298,7 +341,8 @@ class _TattooerDashboardScreenState extends State<TattooerDashboardScreen> {
           ),
   );
 
-  String _shortTime(String value) => value.substring(0, value.length >= 5 ? 5 : value.length);
+  String _shortTime(String value) =>
+      value.substring(0, value.length >= 5 ? 5 : value.length);
 }
 
 class _PortfolioImage extends StatelessWidget {
