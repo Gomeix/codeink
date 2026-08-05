@@ -6,7 +6,7 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = [
-      ('Portifolio', Icons.photo_library_outlined, '/portfolio'),
+      ('Portfólio', Icons.photo_library_outlined, '/portfolio'),
       ('Agendar Tattoo', Icons.event_available_outlined, '/booking'),
     ];
     return Scaffold(

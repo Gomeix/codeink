@@ -4,6 +4,7 @@ class UserModel {
   final String email;
   final String phone;
   final String cpf;
+  final String role;
 
   UserModel({
     this.id,
@@ -11,6 +12,7 @@ class UserModel {
     required this.email,
     required this.phone,
     this.cpf = '',
+    this.role = 'CLIENTE',
   });
 
   factory UserModel.fromJson(Map<String, dynamic> json) => UserModel(
@@ -19,6 +21,7 @@ class UserModel {
     email: json['email'] ?? '',
     phone: json['phone'] ?? '',
     cpf: json['cpf'] ?? '',
+    role: json['role'] ?? 'CLIENTE',
   );
 
   Map<String, dynamic> toJson() => {
@@ -27,5 +30,6 @@ class UserModel {
     'email': email,
     'phone': phone,
     'cpf': cpf,
+    'role': role,
   };
 }

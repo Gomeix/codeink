@@ -32,7 +32,12 @@ class _LoginScreenState extends State<LoginScreen> {
       ).showSnackBar(const SnackBar(content: Text('Credenciais invalidas')));
       return;
     }
-    Navigator.pushReplacementNamed(context, '/home');
+    final destination = user.role == 'ADMIN'
+        ? '/admin'
+        : user.role == 'TATUADOR'
+            ? '/tattooer'
+            : '/home';
+    Navigator.pushReplacementNamed(context, destination);
   }
 
   @override

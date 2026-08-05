@@ -12,7 +12,7 @@ const corsOrigin = process.env.CORS_ORIGIN || '*';
 const basePort = Number(process.env.PORT) || 3000;
 
 app.use(cors({ origin: corsOrigin }));
-app.use(express.json());
+app.use(express.json({ limit: '10mb' }));
 
 app.get('/', (_, res) => res.json({ name: 'CodeInk API', status: 'ok' }));
 app.use('/auth', authRoutes);
