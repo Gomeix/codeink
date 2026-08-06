@@ -11,6 +11,11 @@ class BookingModel {
   final String status;
   final int? tattooerId;
   final String tattooerName;
+  final int? drawingRating;
+  final int? comfortRating;
+  final int? tattooerRating;
+  final String tattooerProfileImage;
+  final int? resultRating;
 
   BookingModel({
     this.id,
@@ -25,6 +30,11 @@ class BookingModel {
     this.status = 'PENDENTE',
     this.tattooerId,
     this.tattooerName = '',
+    this.drawingRating,
+    this.comfortRating,
+    this.tattooerRating,
+    this.tattooerProfileImage = '',
+    this.resultRating,
   });
 
   factory BookingModel.fromJson(Map<String, dynamic> json) => BookingModel(
@@ -40,6 +50,11 @@ class BookingModel {
     status: json['status'] ?? 'PENDENTE',
     tattooerId: json['tattooerId'],
     tattooerName: json['tattooerName'] ?? '',
+    drawingRating: json['drawingRating'],
+    comfortRating: json['comfortRating'],
+    tattooerRating: json['tattooerRating'],
+    tattooerProfileImage: json['tattooerProfileImage'] ?? '',
+    resultRating: json['resultRating'],
   );
 
   Map<String, dynamic> toJson() => {

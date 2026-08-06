@@ -5,6 +5,7 @@ class TattooModel {
   final String image;
   final int? tattooerId;
   final String tattooerName;
+  final String tattooerProfileImage;
 
   TattooModel({
     this.id,
@@ -13,6 +14,7 @@ class TattooModel {
     required this.image,
     this.tattooerId,
     this.tattooerName = '',
+    this.tattooerProfileImage = '',
   });
 
   factory TattooModel.fromJson(Map<String, dynamic> json) => TattooModel(
@@ -22,6 +24,7 @@ class TattooModel {
     image: json['image'] ?? '',
     tattooerId: json['tattooerId'],
     tattooerName: json['tattooerName'] ?? '',
+    tattooerProfileImage: json['tattooerProfileImage'] ?? '',
   );
 
   Map<String, dynamic> toJson() => {

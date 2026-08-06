@@ -10,6 +10,9 @@ import '../models/tattoo_model.dart';
 import '../services/auth_service.dart';
 import '../services/booking_service.dart';
 import '../services/portfolio_service.dart';
+import '../utils/image_compressor.dart';
+import 'profile_screen.dart';
+import 'feedbacks_screen.dart';
 
 enum RoutinePeriod { day, month }
 
@@ -21,20 +24,42 @@ class TattooerDashboardScreen extends StatefulWidget {
       _TattooerDashboardScreenState();
 }
 
-class _TattooerDashboardScreenState extends State<TattooerDashboardScreen> {
+class _TattooerDashboardScreenState extends State<TattooerDashboardScreen>
+    with SingleTickerProviderStateMixin {
   RoutinePeriod _period = RoutinePeriod.day;
   DateTime _reference = DateTime.now();
   List<BookingModel> _bookings = [];
   List<TattooModel> _portfolio = [];
   bool _loading = true;
   String? _error;
+  late final TabController _tabController;
 
   int? get _tattooerId => AuthService.currentUser?.id;
+
+  ImageProvider? get _profileImage {
+    final source = AuthService.currentUser?.profileImage ?? '';
+    if (!source.startsWith('data:image') || !source.contains(',')) return null;
+    try {
+      return MemoryImage(base64Decode(source.split(',').last));
+    } catch (_) {
+      return null;
+    }
+  }
 
   @override
   void initState() {
     super.initState();
+    _tabController = TabController(length: 4, vsync: this)
+      ..addListener(() {
+        if (!_tabController.indexIsChanging && mounted) setState(() {});
+      });
     _load();
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
   }
 
   (DateTime, DateTime) get _range {
@@ -95,16 +120,24 @@ class _TattooerDashboardScreenState extends State<TattooerDashboardScreen> {
   Future<void> _addPortfolioImage() async {
     final selected = await ImagePicker().pickImage(
       source: ImageSource.gallery,
-      imageQuality: 78,
-      maxWidth: 1600,
+      imageQuality: 60,
+      maxWidth: 900,
     );
     if (selected == null || !mounted) return;
 
-    final bytes = await selected.readAsBytes();
+    Uint8List bytes;
+    try {
+      bytes = compressImage(await selected.readAsBytes());
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Não foi possível processar a imagem.')),
+        );
+      }
+      return;
+    }
     if (!mounted) return;
-    final extension = selected.name.split('.').last.toLowerCase();
-    final mime = extension == 'png' ? 'image/png' : 'image/jpeg';
-    final image = 'data:$mime;base64,${base64Encode(bytes)}';
+    final image = 'data:image/jpeg;base64,${base64Encode(bytes)}';
     final title = TextEditingController();
     final style = TextEditingController();
 
@@ -185,37 +218,58 @@ class _TattooerDashboardScreenState extends State<TattooerDashboardScreen> {
       : '${_reference.month.toString().padLeft(2, '0')}/${_reference.year}';
 
   @override
-  Widget build(BuildContext context) => DefaultTabController(
-    length: 2,
-    child: Scaffold(
-      appBar: AppBar(
-        title: Text('Olá, ${AuthService.currentUser?.name ?? 'Tatuador'}'),
-        bottom: const TabBar(
-          tabs: [
-            Tab(icon: Icon(Icons.calendar_today), text: 'Minha rotina'),
-            Tab(icon: Icon(Icons.photo_library), text: 'Meu portfólio'),
-          ],
-        ),
-        actions: [
-          IconButton(
-            tooltip: 'Sair',
-            onPressed: () {
-              AuthService.logout();
-              Navigator.pushNamedAndRemoveUntil(context, '/', (_) => false);
-            },
-            icon: const Icon(Icons.logout),
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      title: Text('Olá, ${AuthService.currentUser?.name ?? 'Tatuador'}'),
+      bottom: TabBar(
+        controller: _tabController,
+        tabs: [
+          const Tab(icon: Icon(Icons.calendar_today), text: 'Minha rotina'),
+          const Tab(icon: Icon(Icons.photo_library), text: 'Meu portfólio'),
+          const Tab(icon: Icon(Icons.reviews_outlined), text: 'Feedbacks'),
+          Tab(
+            icon: CircleAvatar(
+              radius: 12,
+              backgroundImage: _profileImage,
+              child: _profileImage == null
+                  ? const Icon(Icons.person, size: 16)
+                  : null,
+            ),
+            text: 'Meu perfil',
           ),
         ],
       ),
-      body: TabBarView(children: [_routineTab(), _portfolioTab()]),
-      floatingActionButton: Builder(
-        builder: (context) => FloatingActionButton.extended(
-          onPressed: _addPortfolioImage,
-          icon: const Icon(Icons.add_a_photo),
-          label: const Text('Adicionar imagem'),
+      actions: [
+        const ThemeModeButton(),
+        IconButton(
+          tooltip: 'Sair',
+          onPressed: () {
+            AuthService.logout();
+            Navigator.pushNamedAndRemoveUntil(context, '/', (_) => false);
+          },
+          icon: const Icon(Icons.logout),
         ),
-      ),
+      ],
     ),
+    body: TabBarView(
+      controller: _tabController,
+      children: [
+        _routineTab(),
+        _portfolioTab(),
+        const FeedbacksScreen(),
+        ProfileScreen(
+          clientFeatures: false,
+          onProfileUpdated: () => setState(() {}),
+        ),
+      ],
+    ),
+    floatingActionButton: _tabController.index == 1
+        ? FloatingActionButton.extended(
+            onPressed: _addPortfolioImage,
+            icon: const Icon(Icons.add_a_photo),
+            label: const Text('Adicionar arte'),
+          )
+        : null,
   );
 
   Widget _routineTab() => RefreshIndicator(

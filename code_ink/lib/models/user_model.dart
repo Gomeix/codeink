@@ -5,6 +5,10 @@ class UserModel {
   final String phone;
   final String cpf;
   final String role;
+  final String profileImage;
+  final String biography;
+  final String mainStyle;
+  final String instagram;
 
   UserModel({
     this.id,
@@ -13,6 +17,10 @@ class UserModel {
     required this.phone,
     this.cpf = '',
     this.role = 'CLIENTE',
+    this.profileImage = '',
+    this.biography = '',
+    this.mainStyle = '',
+    this.instagram = '',
   });
 
   factory UserModel.fromJson(Map<String, dynamic> json) => UserModel(
@@ -22,6 +30,10 @@ class UserModel {
     phone: json['phone'] ?? '',
     cpf: json['cpf'] ?? '',
     role: json['role'] ?? 'CLIENTE',
+    profileImage: json['profileImage'] ?? '',
+    biography: json['biography'] ?? '',
+    mainStyle: json['mainStyle'] ?? '',
+    instagram: json['instagram'] ?? '',
   );
 
   Map<String, dynamic> toJson() => {
@@ -31,5 +43,9 @@ class UserModel {
     'phone': phone,
     'cpf': cpf,
     'role': role,
+    'profileImage': profileImage,
+    'biography': biography,
+    'mainStyle': mainStyle,
+    'instagram': instagram,
   };
 }

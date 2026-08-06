@@ -20,6 +20,7 @@ class ApiConfig {
   static String get login => '$baseUrl/auth/login';
   static String get register => '$baseUrl/auth/register';
   static String get staff => '$baseUrl/auth/staff';
+  static String profile(int userId) => '$baseUrl/auth/profile/$userId';
   static String get bookings => '$baseUrl/bookings';
   static String get portfolio => '$baseUrl/portfolio';
 }

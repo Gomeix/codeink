@@ -15,6 +15,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _email = TextEditingController();
   final _password = TextEditingController();
+  bool _loading = false;
 
   @override
   void dispose() {
@@ -25,20 +26,27 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Future<void> _login() async {
     if (!_formKey.currentState!.validate()) return;
-    final user = await AuthService.login(_email.text, _password.text);
-    if (!mounted) return;
-    if (user == null) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Credenciais invalidas')));
-      return;
+    setState(() => _loading = true);
+    try {
+      final user = await AuthService.login(_email.text, _password.text);
+      if (!mounted || user == null) return;
+      final destination = user.role == 'ADMIN'
+          ? '/admin'
+          : user.role == 'TATUADOR'
+          ? '/tattooer'
+          : '/home';
+      Navigator.pushReplacementNamed(context, destination);
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(error.toString().replaceFirst('Exception: ', '')),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _loading = false);
     }
-    final destination = user.role == 'ADMIN'
-        ? '/admin'
-        : user.role == 'TATUADOR'
-        ? '/tattooer'
-        : '/home';
-    Navigator.pushReplacementNamed(context, destination);
   }
 
   @override
@@ -88,8 +96,14 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     const SizedBox(height: 20),
                     ElevatedButton(
-                      onPressed: _login,
-                      child: const Text('Entrar'),
+                      onPressed: _loading ? null : _login,
+                      child: _loading
+                          ? const SizedBox(
+                              width: 22,
+                              height: 22,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Text('Entrar'),
                     ),
                     TextButton(
                       onPressed: () =>
